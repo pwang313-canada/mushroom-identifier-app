@@ -14,6 +14,8 @@ import { useTranslation } from 'react-i18next';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DatabaseService from '../services/DatabaseService';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenHeader } from '../components/ScreenHeader';
+import { theme } from '../styles/theme';
 
 export function SettingsScreen({ navigation }: any) {
   const { t, i18n } = useTranslation();
@@ -169,15 +171,11 @@ export function SettingsScreen({ navigation }: any) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Text style={styles.backButtonText}>←</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>
-          {currentLanguage === 'zh' ? '设置' : 'Settings'}
-        </Text>
-        <View style={styles.placeholder} />
-      </View>
+      <ScreenHeader
+        title={currentLanguage === 'zh' ? '设置' : 'Settings'}
+        onBack={() => navigation.goBack()}
+        backLabel={currentLanguage === 'zh' ? '返回' : 'Go back'}
+      />
 
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.statsCard}>
@@ -353,7 +351,7 @@ export function SettingsScreen({ navigation }: any) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: theme.colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -384,10 +382,11 @@ const styles = StyleSheet.create({
   statsCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#4caf50',
-    margin: 20,
-    padding: 20,
-    borderRadius: 12,
+    backgroundColor: theme.colors.primary,
+    margin: theme.spacing.lg,
+    padding: theme.spacing.lg,
+    borderRadius: theme.radii.lg,
+    ...theme.shadow,
   },
   statsEmoji: {
     fontSize: 40,
@@ -397,21 +396,21 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   statsLabel: {
-    fontSize: 14,
+    fontSize: theme.typography.caption,
     color: '#fff',
     opacity: 0.9,
     marginBottom: 4,
   },
   statsValue: {
-    fontSize: 28,
-    fontWeight: 'bold',
+    fontSize: theme.typography.display,
+    fontWeight: '800',
     color: '#fff',
   },
   section: {
-    backgroundColor: '#fff',
-    marginHorizontal: 20,
-    marginBottom: 20,
-    borderRadius: 12,
+    backgroundColor: theme.colors.surface,
+    marginHorizontal: theme.spacing.lg,
+    marginBottom: theme.spacing.lg,
+    borderRadius: theme.radii.lg,
     overflow: 'hidden',
     ...Platform.select({
       ios: {
@@ -426,9 +425,9 @@ const styles = StyleSheet.create({
     }),
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#666',
+    fontSize: theme.typography.caption,
+    fontWeight: '800',
+    color: theme.colors.textSecondary,
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 8,
@@ -437,10 +436,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    minHeight: 64,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    borderTopColor: theme.colors.divider,
   },
   settingInfo: {
     flexDirection: 'row',
@@ -449,24 +449,24 @@ const styles = StyleSheet.create({
   },
   settingIcon: {
     fontSize: 24,
-    marginRight: 12,
+    marginRight: theme.spacing.md,
   },
   settingName: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#2c3e50',
+    fontSize: theme.typography.bodyLarge,
+    fontWeight: '700',
+    color: theme.colors.text,
     marginBottom: 2,
   },
   settingDescription: {
-    fontSize: 12,
-    color: '#999',
+    fontSize: theme.typography.caption,
+    color: theme.colors.textTertiary,
   },
   dangerText: {
-    color: '#f44336',
+    color: theme.colors.toxic,
   },
   arrowIcon: {
-    fontSize: 18,
-    color: '#ccc',
+    fontSize: theme.typography.heading,
+    color: theme.colors.textTertiary,
   },
   footer: {
     alignItems: 'center',

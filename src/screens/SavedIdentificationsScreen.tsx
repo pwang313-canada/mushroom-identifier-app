@@ -4,8 +4,11 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity, Modal, Image, Scrol
 import MapView, { Marker } from 'react-native-maps';
 import { useTranslation } from 'react-i18next';
 import DatabaseService, { Identification } from '../services/DatabaseService';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenHeader } from '../components/ScreenHeader';
+import { theme } from '../styles/theme';
 
-export default function SavedIdentificationsScreen() {
+export default function SavedIdentificationsScreen({ navigation }: any) {
   const { t } = useTranslation();
   const [identifications, setIdentifications] = useState<Identification[]>([]);
   const [selectedItem, setSelectedItem] = useState<Identification | null>(null);
@@ -41,7 +44,11 @@ export default function SavedIdentificationsScreen() {
       };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
+      <ScreenHeader
+        title={t('identification.savedList')}
+        onBack={() => navigation?.goBack()}
+      />
       <MapView style={styles.map} initialRegion={initialRegion}>
         {identifications.map((item) => (
           <Marker
@@ -91,19 +98,19 @@ export default function SavedIdentificationsScreen() {
           </ScrollView>
         )}
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  map: { flex: 0.6 },
-  listContainer: { flex: 0.4, backgroundColor: '#fff', padding: 12 },
-  listTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 8 },
-  listItem: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#eee' },
-  itemName: { fontSize: 16, fontWeight: '500' },
-  itemDate: { fontSize: 12, color: '#666' },
-  modalContainer: { flex: 1, backgroundColor: '#fff', padding: 20 },
+  container: { flex: 1, backgroundColor: theme.colors.background },
+  map: { flex: 0.58 },
+  listContainer: { flex: 0.42, backgroundColor: theme.colors.surface, padding: theme.spacing.lg },
+  listTitle: { fontSize: theme.typography.heading, fontWeight: '800', color: theme.colors.text, marginBottom: theme.spacing.sm },
+  listItem: { minHeight: 56, justifyContent: 'center', paddingVertical: theme.spacing.sm, borderBottomWidth: 1, borderBottomColor: theme.colors.divider },
+  itemName: { fontSize: theme.typography.bodyLarge, fontWeight: '700', color: theme.colors.text },
+  itemDate: { fontSize: theme.typography.caption, color: theme.colors.textSecondary, marginTop: theme.spacing.xs },
+  modalContainer: { flex: 1, backgroundColor: theme.colors.surface, padding: theme.spacing.lg },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
   modalTitle: { fontSize: 22, fontWeight: 'bold', flex: 1 },
   closeButton: { padding: 8 },

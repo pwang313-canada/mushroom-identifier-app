@@ -18,6 +18,8 @@ import { globalStyles } from '../styles/globalStyles';
 import { MushroomService } from '../services/MushroomService';
 import { Mushroom } from '../types';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenHeader } from '../components/ScreenHeader';
+import { theme } from '../styles/theme';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -365,20 +367,20 @@ export function MushroomDetailScreen({ route, navigation }: any) {
   if (!currentMushroom) {
     return (
       <SafeAreaView style={globalStyles.container}>
-        <View style={styles.headerContainer}>
-          <Text style={styles.title}>{t('status.noData')}</Text>
-        </View>
+        <ScreenHeader
+          title={t('status.noData')}
+          onBack={() => navigation.goBack()}
+        />
       </SafeAreaView>
     );
   }
 
   return (
     <SafeAreaView style={globalStyles.container}>
-      <View style={styles.headerContainer}>
-        <Text style={styles.title}>
-          {getTitle()} ({currentIndex + 1}/{mushrooms.length})
-        </Text>
-      </View>
+      <ScreenHeader
+        title={`${getTitle()} (${currentIndex + 1}/${mushrooms.length})`}
+        onBack={() => navigation.goBack()}
+      />
 
       <FlatList
         ref={flatListRef}
@@ -416,29 +418,15 @@ export function MushroomDetailScreen({ route, navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  headerContainer: {
-    paddingTop: 25,
-    paddingBottom: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#2c3e50',
-    textAlign: 'center',
-  },
   pageContainer: {
     width: screenWidth,
-    padding: 20,
+    padding: theme.spacing.lg,
   },
   detailCard: {
-    backgroundColor: '#fff',
-    borderRadius: 15,
-    padding: 20,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radii.lg,
+    padding: theme.spacing.lg,
+    ...theme.shadow,
   },
   imageContainer: {
     alignItems: 'center',
@@ -449,7 +437,7 @@ const styles = StyleSheet.create({
   nativeMushroomImage: {
     width: '100%',
     height: 250,
-    borderRadius: 15,
+    borderRadius: theme.radii.lg,
   },
   imageLoadingContainer: {
     position: 'absolute',
@@ -459,20 +447,20 @@ const styles = StyleSheet.create({
     bottom: 0,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f0f0f0',
-    borderRadius: 15,
+    backgroundColor: theme.colors.surfaceMuted,
+    borderRadius: theme.radii.lg,
     zIndex: 1,
   },
   imageLoadingText: {
     marginTop: 10,
-    color: '#666',
-    fontSize: 12,
+    color: theme.colors.textSecondary,
+    fontSize: theme.typography.caption,
   },
   placeholderImageContainer: {
     width: '100%',
     height: 250,
     borderRadius: 15,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: theme.colors.surfaceMuted,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -481,100 +469,101 @@ const styles = StyleSheet.create({
   },
   placeholderText: {
     marginTop: 8,
-    color: '#999',
-    fontSize: 12,
+    color: theme.colors.textTertiary,
+    fontSize: theme.typography.caption,
   },
   detailName: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#2c3e50',
+    fontSize: theme.typography.display,
+    fontWeight: '800',
+    color: theme.colors.text,
     textAlign: 'center',
   },
   detailScientific: {
-    fontSize: 18,
+    fontSize: theme.typography.bodyLarge,
     fontStyle: 'italic',
-    color: '#666',
+    color: theme.colors.textSecondary,
     textAlign: 'center',
     marginTop: 5,
   },
   toxicityBadge: {
-    backgroundColor: '#ffebee',
-    padding: 8,
-    borderRadius: 8,
+    backgroundColor: theme.colors.toxicSoft,
+    padding: theme.spacing.sm,
+    borderRadius: theme.radii.pill,
     marginTop: 15,
     alignSelf: 'center',
   },
   toxicityBadgeText: {
-    color: '#d32f2f',
-    fontSize: 14,
-    fontWeight: '600',
+    color: theme.colors.toxic,
+    fontSize: theme.typography.caption,
+    fontWeight: '700',
   },
   edibleBadge: {
-    backgroundColor: '#e8f5e9',
-    padding: 8,
-    borderRadius: 8,
+    backgroundColor: theme.colors.edibleSoft,
+    padding: theme.spacing.sm,
+    borderRadius: theme.radii.pill,
     marginTop: 15,
     alignSelf: 'center',
   },
   edibleBadgeText: {
-    color: '#2e7d32',
-    fontSize: 14,
-    fontWeight: '600',
+    color: theme.colors.edible,
+    fontSize: theme.typography.caption,
+    fontWeight: '700',
   },
   loader: {
     marginTop: 30,
   },
   descriptionBox: {
-    marginTop: 20,
-    paddingTop: 15,
+    marginTop: theme.spacing.xl,
+    paddingTop: theme.spacing.lg,
     borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
+    borderTopColor: theme.colors.divider,
   },
   descriptionTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#2c3e50',
-    marginBottom: 10,
+    fontSize: theme.typography.bodyLarge,
+    fontWeight: '800',
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
   },
   descriptionText: {
-    fontSize: 14,
+    fontSize: theme.typography.body,
     lineHeight: 22,
-    color: '#333',
+    color: theme.colors.text,
   },
   descriptionCredit: {
-    fontSize: 11,
-    color: '#888',
+    fontSize: theme.typography.label,
+    color: theme.colors.textTertiary,
     marginTop: 8,
     fontStyle: 'italic',
   },
   wikiButton: {
-    marginTop: 20,
-    padding: 12,
-    backgroundColor: '#e3f2fd',
-    borderRadius: 8,
+    marginTop: theme.spacing.xl,
+    minHeight: 48,
+    justifyContent: 'center',
+    backgroundColor: theme.colors.infoSoft,
+    borderRadius: theme.radii.md,
     alignItems: 'center',
   },
   wikiButtonText: {
-    color: '#1976d2',
-    fontSize: 14,
-    fontWeight: '600',
+    color: theme.colors.info,
+    fontSize: theme.typography.body,
+    fontWeight: '700',
   },
   indicatorContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 10,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: theme.colors.background,
   },
   indicatorDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#ccc',
+    backgroundColor: theme.colors.border,
     marginHorizontal: 4,
   },
   indicatorDotActive: {
-    backgroundColor: '#4caf50',
+    backgroundColor: theme.colors.primary,
     width: 12,
     height: 12,
     borderRadius: 6,

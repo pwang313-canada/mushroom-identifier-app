@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import SubscriptionService from '../services/SubscriptionService';
+import { theme } from '../styles/theme';
 
 interface SubscriptionModalProps {
   visible: boolean;
@@ -146,11 +147,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalContent: {
-    backgroundColor: '#fff',
-    borderRadius: 24,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radii.xl,
     width: '90%',
     maxHeight: '80%',
-    padding: 20,
+    padding: theme.spacing.lg,
     ...Platform.select({
       ios: {
         shadowColor: '#000',
@@ -168,7 +169,10 @@ const styles = StyleSheet.create({
     top: 16,
     right: 16,
     zIndex: 1,
-    padding: 8,
+    width: theme.touchTarget,
+    height: theme.touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   closeButtonText: {
     fontSize: 20,
