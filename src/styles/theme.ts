@@ -1,0 +1,62 @@
+import { Platform } from 'react-native';
+
+export const theme = {
+  colors: {
+    background: '#F4F7F5',
+    surface: '#FFFFFF',
+    surfaceMuted: '#EDF2EF',
+    text: '#17352A',
+    textSecondary: '#5F7168',
+    textTertiary: '#829087',
+    primary: '#287A4D',
+    primaryStrong: '#1D6240',
+    primarySoft: '#E5F3EA',
+    edible: '#287A4D',
+    edibleSoft: '#E5F3EA',
+    toxic: '#B84A45',
+    toxicSoft: '#FBEAE8',
+    warning: '#A66A12',
+    warningSoft: '#FFF4DE',
+    info: '#3578A8',
+    infoSoft: '#E7F1F8',
+    border: '#DEE7E1',
+    divider: '#E9EFEB',
+  },
+  spacing: {
+    xs: 4,
+    sm: 8,
+    md: 12,
+    lg: 16,
+    xl: 24,
+    xxl: 32,
+  },
+  radii: {
+    sm: 8,
+    md: 12,
+    lg: 16,
+    xl: 24,
+    pill: 999,
+  },
+  typography: {
+    display: 28,
+    title: 22,
+    heading: 18,
+    bodyLarge: 16,
+    body: 15,
+    caption: 13,
+    label: 12,
+  },
+  touchTarget: 48,
+  shadow: Platform.select({
+    ios: {
+      shadowColor: '#17352A',
+      shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: 0.08,
+      shadowRadius: 8,
+    },
+    android: {
+      elevation: 2,
+    },
+    default: {},
+  }),
+} as const;

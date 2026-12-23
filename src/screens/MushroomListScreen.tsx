@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { globalStyles } from '../styles/globalStyles';
 import { Mushroom } from '../types';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenHeader } from '../components/ScreenHeader';
+import { theme } from '../styles/theme';
 
 interface MushroomListScreenProps {
   route: any;
@@ -102,16 +104,18 @@ export function MushroomListScreen({ route, navigation }: MushroomListScreenProp
 
   return (
     <SafeAreaView style={globalStyles.container}>
-      <View style={styles.headerContainer}>
-        <Text style={styles.title}>{getScreenTitle()}</Text>
-      </View>
+      <ScreenHeader
+        title={getScreenTitle()}
+        onBack={() => navigation.goBack()}
+        backLabel={isEnglish ? 'Go back' : '返回'}
+      />
 
       <FlatList
         data={mushrooms}
         keyExtractor={(item) => item.id}
         renderItem={({ item, index }) => (
           <TouchableOpacity
-            style={globalStyles.mushroomCard}
+            style={styles.listItem}
             onPress={() => handleMushroomPress(index)}>
             <View style={globalStyles.cardContent}>
               <View style={styles.nameRow}>
@@ -147,20 +151,15 @@ export function MushroomListScreen({ route, navigation }: MushroomListScreenProp
 }
 
 const styles = StyleSheet.create({
-  headerContainer: {
-    paddingTop: 25,
-    paddingBottom: 10,
+  listItem: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#2c3e50',
-    textAlign: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radii.lg,
+    padding: theme.spacing.lg,
+    marginBottom: theme.spacing.md,
+    ...theme.shadow,
   },
   nameRow: {
     flexDirection: 'row',
@@ -171,24 +170,26 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   observationsCount: {
-    fontSize: 11,
-    color: '#4caf50',
-    marginTop: 4,
+    fontSize: theme.typography.label,
+    color: theme.colors.primary,
+    marginTop: theme.spacing.xs,
   },
   listContent: {
-    padding: 20,
+    paddingHorizontal: theme.spacing.lg,
+    paddingTop: theme.spacing.lg,
+    paddingBottom: theme.spacing.xxl,
   },
   emptyContainer: {
     alignItems: 'center',
     padding: 40,
   },
   emptyText: {
-    fontSize: 16,
-    color: '#666',
+    fontSize: theme.typography.bodyLarge,
+    color: theme.colors.textSecondary,
     marginBottom: 8,
   },
   emptySubtext: {
-    fontSize: 14,
-    color: '#999',
+    fontSize: theme.typography.body,
+    color: theme.colors.textTertiary,
   },
 });

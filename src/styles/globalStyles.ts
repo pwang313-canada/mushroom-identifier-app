@@ -1,9 +1,10 @@
 import { StyleSheet, Platform } from 'react-native';
+import { theme } from './theme';
 
 export const globalStyles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: theme.colors.background,
   },
   header: {
     padding: 20,
@@ -62,29 +63,29 @@ export const globalStyles = StyleSheet.create({
     flex: 1,
   },
   mushroomName: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#2c3e50',
+    fontSize: theme.typography.heading,
+    fontWeight: '800',
+    color: theme.colors.text,
   },
   mushroomScientific: {
-    fontSize: 14,
+    fontSize: theme.typography.caption,
     fontStyle: 'italic',
-    color: '#666',
+    color: theme.colors.textSecondary,
     marginTop: 2,
   },
   toxicityLabel: {
-    fontSize: 12,
-    color: '#d32f2f',
+    fontSize: theme.typography.caption,
+    color: theme.colors.toxic,
     marginTop: 4,
   },
   descriptionPreview: {
-    fontSize: 12,
-    color: '#888',
+    fontSize: theme.typography.caption,
+    color: theme.colors.textTertiary,
     marginTop: 6,
   },
   arrowIcon: {
-    fontSize: 20,
-    color: '#ccc',
+    fontSize: 28,
+    color: theme.colors.textTertiary,
   },
   warningBox: {
     margin: 20,

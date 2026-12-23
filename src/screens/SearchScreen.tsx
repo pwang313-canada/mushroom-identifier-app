@@ -16,6 +16,8 @@ import { useTranslation } from 'react-i18next';
 import { globalStyles } from '../styles/globalStyles';
 import WikipediaService, { WikipediaSearchResult } from '../services/WikipediaService';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenHeader } from '../components/ScreenHeader';
+import { theme } from '../styles/theme';
 
 interface SearchScreenProps {
   navigation: any;
@@ -148,12 +150,11 @@ export function SearchScreen({ navigation }: SearchScreenProps) {
 
   return (
     <SafeAreaView style={globalStyles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.screenTitle}>
-          {currentLanguage === 'zh' ? '搜索蘑菇' : 'Search Mushrooms'}
-        </Text>
-      </View>
+      <ScreenHeader
+        title={currentLanguage === 'zh' ? '搜索蘑菇' : 'Search Mushrooms'}
+        onBack={() => navigation.goBack()}
+        backLabel={currentLanguage === 'zh' ? '返回' : 'Go back'}
+      />
 
       {/* Search Input */}
       <View style={styles.searchContainer}>
@@ -162,7 +163,7 @@ export function SearchScreen({ navigation }: SearchScreenProps) {
           value={query}
           onChangeText={setQuery}
           placeholder={currentLanguage === 'zh' ? '输入蘑菇名称...' : 'Enter mushroom name...'}
-          placeholderTextColor="#999"
+          placeholderTextColor={theme.colors.textTertiary}
           returnKeyType="search"
           onSubmitEditing={handleSearch}
         />
@@ -174,7 +175,7 @@ export function SearchScreen({ navigation }: SearchScreenProps) {
       {/* Loading Indicator */}
       {loading && (
         <View style={styles.loaderContainer}>
-          <ActivityIndicator size="large" color="#4caf50" />
+          <ActivityIndicator size="large" color={theme.colors.primary} />
           <Text style={styles.loadingText}>
             {currentLanguage === 'zh' ? '搜索中...' : 'Searching...'}
           </Text>
@@ -219,45 +220,34 @@ export function SearchScreen({ navigation }: SearchScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    paddingHorizontal: 20,
-    paddingVertical: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-    backgroundColor: '#fff',
-  },
-  screenTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#2c3e50',
-  },
   searchContainer: {
     flexDirection: 'row',
-    padding: 16,
-    gap: 10,
+    padding: theme.spacing.lg,
+    gap: theme.spacing.sm,
   },
   searchInput: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 25,
-    fontSize: 16,
+    minHeight: 52,
+    backgroundColor: theme.colors.surface,
+    paddingHorizontal: theme.spacing.lg,
+    borderRadius: theme.radii.pill,
+    fontSize: theme.typography.bodyLarge,
+    color: theme.colors.text,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: theme.colors.border,
   },
   searchButtonActive: {
-    backgroundColor: '#4caf50',
-    paddingHorizontal: 20,
+    minWidth: 72,
+    backgroundColor: theme.colors.primary,
+    paddingHorizontal: theme.spacing.lg,
     justifyContent: 'center',
-    borderRadius: 25,
+    alignItems: 'center',
+    borderRadius: theme.radii.pill,
   },
   searchButtonText: {
     color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: theme.typography.body,
+    fontWeight: '800',
   },
   loaderContainer: {
     flex: 1,
@@ -265,24 +255,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingText: {
-    marginTop: 12,
-    fontSize: 14,
-    color: '#666',
+    marginTop: theme.spacing.md,
+    fontSize: theme.typography.body,
+    color: theme.colors.textSecondary,
   },
   searchResults: {
-    padding: 16,
+    paddingHorizontal: theme.spacing.lg,
+    paddingBottom: theme.spacing.xxl,
   },
   searchResultCard: {
     flexDirection: 'row',
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    marginBottom: 12,
-    padding: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radii.lg,
+    marginBottom: theme.spacing.md,
+    padding: theme.spacing.md,
+    ...theme.shadow,
   },
   thumbnail: {
     width: 80,
@@ -312,30 +299,30 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   searchResultName: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#2c3e50',
+    fontSize: theme.typography.bodyLarge,
+    fontWeight: '800',
+    color: theme.colors.text,
     flex: 1,
   },
   languageBadge: {
-    fontSize: 10,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
+    fontSize: theme.typography.label,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
+    borderRadius: theme.radii.pill,
     marginLeft: 8,
     overflow: 'hidden',
   },
   chineseBadge: {
-    backgroundColor: '#e8f5e9',
-    color: '#4caf50',
+    backgroundColor: theme.colors.edibleSoft,
+    color: theme.colors.edible,
   },
   englishBadge: {
-    backgroundColor: '#e3f2fd',
-    color: '#2196f3',
+    backgroundColor: theme.colors.infoSoft,
+    color: theme.colors.info,
   },
   searchResultSnippet: {
-    fontSize: 13,
-    color: '#666',
+    fontSize: theme.typography.caption,
+    color: theme.colors.textSecondary,
     lineHeight: 18,
     marginBottom: 8,
   },
@@ -345,19 +332,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   wikipediaBadge: {
-    fontSize: 11,
-    color: '#2196f3',
-    fontWeight: '500',
-    backgroundColor: '#e3f2fd',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 12,
+    fontSize: theme.typography.label,
+    color: theme.colors.info,
+    fontWeight: '700',
+    backgroundColor: theme.colors.infoSoft,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
+    borderRadius: theme.radii.pill,
     overflow: 'hidden',
   },
   readMore: {
-    fontSize: 12,
-    color: '#4caf50',
-    fontWeight: '500',
+    fontSize: theme.typography.caption,
+    color: theme.colors.primary,
+    fontWeight: '700',
   },
   emptyContainer: {
     alignItems: 'center',
@@ -370,14 +357,14 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   emptyText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#999',
+    fontSize: theme.typography.heading,
+    fontWeight: '700',
+    color: theme.colors.textSecondary,
     marginBottom: 8,
   },
   emptySubtext: {
-    fontSize: 14,
-    color: '#bbb',
+    fontSize: theme.typography.body,
+    color: theme.colors.textTertiary,
     textAlign: 'center',
   },
   searchPromptIcon: {
@@ -386,15 +373,15 @@ const styles = StyleSheet.create({
     opacity: 0.3,
   },
   searchPromptText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#999',
+    fontSize: theme.typography.heading,
+    fontWeight: '700',
+    color: theme.colors.textSecondary,
     marginBottom: 8,
     textAlign: 'center',
   },
   searchPromptSubtext: {
-    fontSize: 14,
-    color: '#bbb',
+    fontSize: theme.typography.body,
+    color: theme.colors.textTertiary,
     textAlign: 'center',
   },
 });

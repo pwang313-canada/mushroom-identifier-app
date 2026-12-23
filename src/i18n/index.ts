@@ -5,7 +5,7 @@ import { initReactI18next } from 'react-i18next';
 // English translations
 const enTranslations = {
   app: {
-    name: '🍄 Mushroom Identifier',
+    name: 'Mushroom Identifier',
   },
   home: {
     camera: 'Camera',
@@ -18,11 +18,18 @@ const enTranslations = {
     noMushroomsFound: 'No mushrooms found nearby',
     edible: 'Edible',
     toxic: 'Toxic',
-    warning: '⚠️ Warning',
+    warning: 'Warning',
     warningText: 'Do not eat any mushroom based solely on AI identification. Always consult an expert.',
     noEdibleFound: 'No edible mushrooms found nearby',
     noToxicFound: 'No toxic mushrooms found nearby',
     nearbyMushrooms: 'Nearby Mushrooms',
+    tagline: 'Discover, identify, and remember',
+    refresh: 'Refresh location and nearby mushrooms',
+    cameraDescription: 'Identify a mushroom from a photo',
+    historyTitle: 'Finding History',
+    historyDescription: 'View saved locations and finds',
+    searchDescription: 'Search by name',
+    about: 'About',
   },
   mushroom: {
     edible: 'Edible',
@@ -78,7 +85,7 @@ const enTranslations = {
 // Chinese translations
 const zhTranslations = {
   app: {
-    name: '🍄 蘑菇识别器',
+    name: '蘑菇识别器',
   },
   home: {
     camera: '相机识别',
@@ -91,11 +98,18 @@ const zhTranslations = {
     noMushroomsFound: '附近未发现蘑菇',
     edible: '可食用',
     toxic: '有毒',
-    warning: '⚠️ 警告',
+    warning: '警告',
     warningText: '请勿仅基于AI识别结果食用任何蘑菇，请务必咨询专家意见。',
     noEdibleFound: '附近未发现可食用蘑菇',
     noToxicFound: '附近未发现有毒蘑菇',
     nearbyMushrooms: '附近的蘑菇',
+    tagline: '发现、识别并记录蘑菇',
+    refresh: '刷新位置和附近蘑菇',
+    cameraDescription: '拍照识别蘑菇',
+    historyTitle: '发现历史',
+    historyDescription: '查看保存的位置和发现',
+    searchDescription: '按名称搜索',
+    about: '关于',
   },
   mushroom: {
     edible: '可食用',

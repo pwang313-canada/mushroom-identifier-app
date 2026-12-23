@@ -18,6 +18,8 @@ import { useTranslation } from 'react-i18next';
 import { globalStyles } from '../styles/globalStyles';
 import DatabaseService, { Identification } from '../services/DatabaseService';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenHeader } from '../components/ScreenHeader';
+import { theme } from '../styles/theme';
 
 export function FindingHistoryScreen({ navigation }: any) {
   const { t, i18n } = useTranslation();
@@ -183,7 +185,7 @@ export function FindingHistoryScreen({ navigation }: any) {
     return (
       <SafeAreaView style={globalStyles.container}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#4caf50" />
+          <ActivityIndicator size="large" color={theme.colors.primary} />
           <Text style={styles.loadingText}>
             {currentLanguage === 'zh' ? '加载地图...' : 'Loading map...'}
           </Text>
@@ -194,11 +196,11 @@ export function FindingHistoryScreen({ navigation }: any) {
 
   return (
     <SafeAreaView style={globalStyles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>
-          {currentLanguage === 'zh' ? '发现历史' : 'Finding History'}
-        </Text>
-      </View>
+      <ScreenHeader
+        title={currentLanguage === 'zh' ? '发现历史' : 'Finding History'}
+        onBack={() => navigation.goBack()}
+        backLabel={currentLanguage === 'zh' ? '返回' : 'Go back'}
+      />
 
       {region && (
         <MapView
@@ -223,7 +225,7 @@ export function FindingHistoryScreen({ navigation }: any) {
               title={item.name || item.scientificName}
               description={new Date(item.timestamp).toLocaleDateString()}
               onPress={() => handleMarkerPress(item)}
-              pinColor="#4caf50"
+              pinColor={theme.colors.primary}
             />
           ))}
         </MapView>
@@ -321,18 +323,6 @@ export function FindingHistoryScreen({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    padding: 20,
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#2c3e50',
-  },
   map: {
     flex: 1,
   },
@@ -342,9 +332,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingText: {
-    marginTop: 12,
-    fontSize: 14,
-    color: '#666',
+    marginTop: theme.spacing.md,
+    fontSize: theme.typography.body,
+    color: theme.colors.textSecondary,
   },
   noDataContainer: {
     flex: 1,
@@ -353,26 +343,27 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   noDataText: {
-    fontSize: 18,
-    color: '#2c3e50',
+    fontSize: theme.typography.heading,
+    color: theme.colors.text,
     marginBottom: 8,
   },
   hintText: {
-    fontSize: 14,
-    color: '#888',
+    fontSize: theme.typography.body,
+    color: theme.colors.textTertiary,
     textAlign: 'center',
     marginBottom: 24,
   },
   goToCameraButton: {
-    backgroundColor: '#4caf50',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 25,
+    backgroundColor: theme.colors.primary,
+    paddingHorizontal: theme.spacing.xl,
+    minHeight: theme.touchTarget,
+    justifyContent: 'center',
+    borderRadius: theme.radii.pill,
   },
   goToCameraButtonText: {
     color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: theme.typography.bodyLarge,
+    fontWeight: '800',
   },
   actionBar: {
     position: 'absolute',

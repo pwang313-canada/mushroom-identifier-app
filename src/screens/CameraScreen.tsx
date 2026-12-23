@@ -9,7 +9,6 @@ import {
   ActivityIndicator,
   Alert,
   Linking,
-  Platform,
   StyleSheet,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -20,6 +19,7 @@ import DatabaseService from '../services/DatabaseService';
 import { identifyMushroomWithNyckel, checkNyckelHealth } from '../services/NyckelService';
 import { KindwiseService } from '../services/KindwiseService';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { theme } from '../styles/theme';
 
 interface CameraScreenProps {
   navigation: any;
@@ -245,7 +245,7 @@ export function CameraScreen({ navigation }: CameraScreenProps) {
     return (
       <SafeAreaView style={globalStyles.container}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#4caf50" />
+          <ActivityIndicator size="large" color={theme.colors.primary} />
           <Text style={styles.loadingText}>
             {currentLanguage === 'zh' ? '初始化中...' : 'Initializing...'}
           </Text>
@@ -257,7 +257,15 @@ export function CameraScreen({ navigation }: CameraScreenProps) {
   return (
     <SafeAreaView style={globalStyles.container}>
       <View style={styles.header}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => navigation.goBack()}
+          accessibilityRole="button"
+          accessibilityLabel={currentLanguage === 'zh' ? '返回' : 'Go back'}>
+          <Text style={styles.backButtonText}>‹</Text>
+        </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('home.camera')}</Text>
+        <View style={styles.headerSpacer} />
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
@@ -274,13 +282,22 @@ export function CameraScreen({ navigation }: CameraScreenProps) {
         </View>
 
         {/* Selected Image Preview */}
-        {imageUri && <Image source={{ uri: imageUri }} style={styles.preview} />}
+        {imageUri ? (
+          <Image source={{ uri: imageUri }} style={styles.preview} resizeMode="cover" />
+        ) : (
+          <View style={styles.previewPlaceholder}>
+            <Text style={styles.previewPlaceholderIcon}>🍄</Text>
+            <Text style={styles.previewPlaceholderText}>
+              {currentLanguage === 'zh' ? '选择一张清晰的蘑菇照片' : 'Choose a clear mushroom photo'}
+            </Text>
+          </View>
+        )}
 
         {/* Location saving status indicator */}
         {imageUri && (
           <View style={styles.locationStatus}>
             {savingLocation ? (
-              <ActivityIndicator size="small" color="#4caf50" />
+              <ActivityIndicator size="small" color={theme.colors.primary} />
             ) : locationSaved ? (
               <Text style={styles.locationSavedText}>
                 📍 {currentLanguage === 'zh' ? '位置已保存' : 'Location saved'}
@@ -342,7 +359,7 @@ export function CameraScreen({ navigation }: CameraScreenProps) {
           </Text>
         </TouchableOpacity>
 
-        {identifying && <ActivityIndicator size="large" color="#4caf50" style={styles.loader} />}
+        {identifying && <ActivityIndicator size="large" color={theme.colors.primary} style={styles.loader} />}
 
         {/* Results Section */}
         {!identifying && results.length > 0 && (
@@ -399,51 +416,101 @@ export function CameraScreen({ navigation }: CameraScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  header: { padding: 20, alignItems: 'center', backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#eee' },
-  headerTitle: { fontSize: 20, fontWeight: 'bold', color: '#2c3e50' },
+  header: {
+    minHeight: 64,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: theme.spacing.lg,
+    backgroundColor: theme.colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.divider,
+  },
+  backButton: {
+    width: theme.touchTarget,
+    height: theme.touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  backButtonText: {
+    fontSize: 34,
+    lineHeight: 36,
+    color: theme.colors.primary,
+  },
+  headerSpacer: { width: theme.touchTarget },
+  headerTitle: {
+    flex: 1,
+    textAlign: 'center',
+    fontSize: theme.typography.title,
+    fontWeight: '800',
+    color: theme.colors.text,
+  },
   // paddingBottom keeps the last items clear of the Android system navigation
   // bar, which overlays the window (SafeAreaView reports a 0 bottom inset there).
-  content: { padding: 20, paddingBottom: 80 },
-  buttonRow: { flexDirection: 'row', justifyContent: 'space-around', marginBottom: 20 },
-  actionButton: { alignItems: 'center', padding: 20, backgroundColor: '#fff', borderRadius: 12, width: '45%', ...Platform.select({ ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1 }, android: { elevation: 3 } }) },
-  actionIcon: { fontSize: 40 },
-  actionText: { fontSize: 14, marginTop: 10, color: '#2c3e50' },
-  preview: { width: '100%', height: 250, borderRadius: 12, marginBottom: 20 },
-  locationStatus: { alignItems: 'center', marginVertical: 8 },
-  locationSavedText: { fontSize: 12, color: '#4caf50' },
-  locationFailedText: { fontSize: 12, color: '#e65100' },
-  dropdownWrapper: { marginBottom: 20, position: 'relative', zIndex: 100 },
-  dropdownLabel: { fontSize: 14, fontWeight: '600', marginBottom: 8, color: '#2c3e50' },
-  dropdownButton: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fff', padding: 14, borderRadius: 10, borderWidth: 1, borderColor: '#ddd' },
-  dropdownButtonText: { fontSize: 16 },
-  dropdownList: { position: 'absolute', top: 80, left: 0, right: 0, backgroundColor: '#fff', borderRadius: 10, borderWidth: 1, borderColor: '#ddd', zIndex: 1000 },
-  dropdownItem: { padding: 14, borderBottomWidth: 1, borderBottomColor: '#f0f0f0' },
-  checkboxRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
-  checkbox: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: '#4caf50', marginRight: 12, justifyContent: 'center', alignItems: 'center' },
-  checkboxChecked: { backgroundColor: '#4caf50' },
+  content: { padding: theme.spacing.lg, paddingBottom: 80 },
+  buttonRow: { flexDirection: 'row', gap: theme.spacing.md, marginBottom: theme.spacing.lg },
+  actionButton: {
+    flex: 1,
+    minHeight: 96,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: theme.spacing.lg,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radii.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  actionIcon: { fontSize: 30 },
+  actionText: { fontSize: theme.typography.body, fontWeight: '700', marginTop: theme.spacing.sm, color: theme.colors.text },
+  preview: { width: '100%', height: 250, borderRadius: theme.radii.lg, marginBottom: theme.spacing.md },
+  previewPlaceholder: {
+    width: '100%',
+    height: 250,
+    borderRadius: theme.radii.lg,
+    marginBottom: theme.spacing.md,
+    backgroundColor: theme.colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    borderStyle: 'dashed',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  previewPlaceholderIcon: { fontSize: 44 },
+  previewPlaceholderText: { marginTop: theme.spacing.sm, fontSize: theme.typography.body, color: theme.colors.textSecondary },
+  locationStatus: { alignItems: 'center', marginBottom: theme.spacing.md },
+  locationSavedText: { fontSize: theme.typography.caption, color: theme.colors.primary },
+  locationFailedText: { fontSize: theme.typography.caption, color: theme.colors.warning },
+  dropdownWrapper: { marginBottom: theme.spacing.lg, position: 'relative', zIndex: 100 },
+  dropdownLabel: { fontSize: theme.typography.body, fontWeight: '700', marginBottom: theme.spacing.sm, color: theme.colors.text },
+  dropdownButton: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 56, backgroundColor: theme.colors.surface, paddingHorizontal: theme.spacing.lg, borderRadius: theme.radii.md, borderWidth: 1, borderColor: theme.colors.border },
+  dropdownButtonText: { fontSize: theme.typography.bodyLarge, color: theme.colors.text },
+  dropdownList: { position: 'absolute', top: 84, left: 0, right: 0, backgroundColor: theme.colors.surface, borderRadius: theme.radii.md, borderWidth: 1, borderColor: theme.colors.border, zIndex: 1000, ...theme.shadow },
+  dropdownItem: { minHeight: 48, justifyContent: 'center', paddingHorizontal: theme.spacing.lg, borderBottomWidth: 1, borderBottomColor: theme.colors.divider },
+  checkboxRow: { flexDirection: 'row', alignItems: 'flex-start', minHeight: 48, marginBottom: theme.spacing.lg },
+  checkbox: { width: 24, height: 24, borderRadius: theme.radii.sm, borderWidth: 2, borderColor: theme.colors.primary, marginRight: theme.spacing.md, justifyContent: 'center', alignItems: 'center' },
+  checkboxChecked: { backgroundColor: theme.colors.primary },
   checkmark: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  checkboxLabel: { flex: 1, fontSize: 13, color: '#666' },
-  executeButton: { backgroundColor: '#4caf50', padding: 16, borderRadius: 12, alignItems: 'center', marginBottom: 20 },
-  disabled: { backgroundColor: '#ccc' },
-  executeButtonText: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
+  checkboxLabel: { flex: 1, fontSize: theme.typography.caption, lineHeight: 20, color: theme.colors.textSecondary },
+  executeButton: { minHeight: 56, backgroundColor: theme.colors.primary, padding: theme.spacing.lg, borderRadius: theme.radii.md, alignItems: 'center', justifyContent: 'center', marginBottom: theme.spacing.lg },
+  disabled: { backgroundColor: theme.colors.textTertiary },
+  executeButtonText: { color: '#fff', fontSize: theme.typography.bodyLarge, fontWeight: '800' },
   loader: { marginVertical: 20 },
-  resultsSection: { marginTop: 10 },
-  resultsTitle: { fontSize: 20, fontWeight: 'bold', marginBottom: 15, color: '#2c3e50' },
-  resultCard: { flexDirection: 'row', backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 12, ...Platform.select({ ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1 }, android: { elevation: 2 } }) },
-  rank: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#4caf50', color: '#fff', textAlign: 'center', textAlignVertical: 'center', fontSize: 16, fontWeight: 'bold', marginRight: 12 },
+  resultsSection: { marginTop: theme.spacing.sm },
+  resultsTitle: { fontSize: theme.typography.heading, fontWeight: '800', marginBottom: theme.spacing.lg, color: theme.colors.text },
+  resultCard: { flexDirection: 'row', backgroundColor: theme.colors.surface, borderRadius: theme.radii.lg, padding: theme.spacing.lg, marginBottom: theme.spacing.md, ...theme.shadow },
+  rank: { width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.primary, color: '#fff', textAlign: 'center', textAlignVertical: 'center', fontSize: 16, fontWeight: 'bold', marginRight: theme.spacing.md },
   resultContent: { flex: 1 },
-  commonName: { fontSize: 18, fontWeight: 'bold', marginBottom: 6, color: '#2c3e50' },
-  scientificName: { fontSize: 14, color: '#666', marginBottom: 10 },
+  commonName: { fontSize: theme.typography.heading, fontWeight: '800', marginBottom: theme.spacing.xs, color: theme.colors.text },
+  scientificName: { fontSize: theme.typography.caption, color: theme.colors.textSecondary, marginBottom: theme.spacing.md },
   italic: { fontStyle: 'italic' },
-  confidenceBar: { height: 6, backgroundColor: '#e0e0e0', borderRadius: 3, marginBottom: 4 },
-  confidenceFill: { height: '100%', backgroundColor: '#4caf50', borderRadius: 3 },
-  confidenceText: { fontSize: 12, color: '#666', marginBottom: 10 },
-  wikiBtn: { backgroundColor: '#e3f2fd', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, alignSelf: 'flex-start' },
-  wikiBtnText: { fontSize: 12, color: '#2196f3', fontWeight: '500' },
-  saveResultButton: { backgroundColor: '#4caf50', padding: 14, borderRadius: 12, alignItems: 'center', marginTop: 8, marginBottom: 12 },
-  saveResultButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  warningBox: { backgroundColor: '#fff3e0', padding: 12, borderRadius: 10, marginTop: 8 },
-  warningText: { fontSize: 12, color: '#e65100', lineHeight: 16 },
+  confidenceBar: { height: 6, backgroundColor: theme.colors.divider, borderRadius: theme.radii.pill, marginBottom: theme.spacing.xs },
+  confidenceFill: { height: '100%', backgroundColor: theme.colors.primary, borderRadius: theme.radii.pill },
+  confidenceText: { fontSize: theme.typography.label, color: theme.colors.textSecondary, marginBottom: theme.spacing.sm },
+  wikiBtn: { minHeight: 36, justifyContent: 'center', backgroundColor: theme.colors.infoSoft, paddingHorizontal: theme.spacing.md, borderRadius: theme.radii.pill, alignSelf: 'flex-start' },
+  wikiBtnText: { fontSize: theme.typography.caption, color: theme.colors.info, fontWeight: '700' },
+  saveResultButton: { minHeight: 56, backgroundColor: theme.colors.primary, padding: theme.spacing.lg, borderRadius: theme.radii.md, alignItems: 'center', justifyContent: 'center', marginTop: theme.spacing.sm, marginBottom: theme.spacing.md },
+  saveResultButtonText: { color: '#fff', fontSize: theme.typography.bodyLarge, fontWeight: '800' },
+  warningBox: { backgroundColor: theme.colors.warningSoft, padding: theme.spacing.md, borderRadius: theme.radii.md, marginTop: theme.spacing.sm, borderLeftWidth: 3, borderLeftColor: theme.colors.warning },
+  warningText: { fontSize: theme.typography.caption, color: theme.colors.warning, lineHeight: 18 },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  loadingText: { marginTop: 12, fontSize: 14, color: '#666' },
+  loadingText: { marginTop: theme.spacing.md, fontSize: theme.typography.body, color: theme.colors.textSecondary },
 });

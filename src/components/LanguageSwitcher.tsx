@@ -2,6 +2,7 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { theme } from '../styles/theme';
 
 export function LanguageSwitcher() {
   const { i18n } = useTranslation();
@@ -15,7 +16,7 @@ export function LanguageSwitcher() {
   return (
     <TouchableOpacity onPress={toggleLanguage} style={styles.container}>
       <Text style={styles.languageText}>
-        {currentLanguage === 'en' ? '🇺🇸 EN' : '🇨🇳 中文'}
+        {currentLanguage === 'en' ? 'EN' : '中文'}
       </Text>
     </TouchableOpacity>
   );
@@ -23,14 +24,17 @@ export function LanguageSwitcher() {
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: '#f0f0f0',
-    borderRadius: 20,
+    minHeight: theme.touchTarget,
+    justifyContent: 'center',
+    paddingHorizontal: theme.spacing.md,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radii.pill,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
   },
   languageText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#2c3e50',
+    fontSize: theme.typography.caption,
+    fontWeight: '700',
+    color: theme.colors.text,
   },
 });
