@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     fontSize: theme.typography.title,
-    fontWeight: '800',
+    fontWeight: '600',
     color: theme.colors.text,
   },
 });

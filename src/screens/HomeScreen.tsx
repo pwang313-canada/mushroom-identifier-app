@@ -1,18 +1,24 @@
 // src/screens/HomeScreen.tsx
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, Alert, ScrollView } from 'react-native';
+import { ImageBackground, View, Text, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Dimensions } from 'react-native';
 import * as Location from 'expo-location';
 import { useTranslation } from 'react-i18next';
 import { globalStyles } from '../styles/globalStyles';
 import { MushroomService } from '../services/MushroomService';
 import { Mushroom } from '../types';
-import { LanguageSwitcher } from '../components/LanguageSwitcher';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '../styles/theme';
 
+// GTA-style header banner. header.jpg is 2048x682 (ratio 3:1).
+// Full-bleed header behind status bar, height = screen width / 3.
+// Bottom corners rounded, top corners square against screen edge.
+const HEADER_IMAGE_WIDTH = 2048;
+const HEADER_IMAGE_HEIGHT = 682;
+const HEADER_HEIGHT = Math.round(Dimensions.get('window').width / 3);
+
 export default function HomeScreen({ navigation }: any) {
-  const { t, i18n } = useTranslation();
-  const currentLanguage = i18n.language;
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(false);
   const [location, setLocation] = useState<{ lat: number; lon: number } | null>(null);
   const [locationName, setLocationName] = useState<string>(t('home.fetchingLocation'));
@@ -102,20 +108,26 @@ export default function HomeScreen({ navigation }: any) {
   };
 
   return (
-    <SafeAreaView style={globalStyles.container}>
+    <View style={globalStyles.container}>
       <ScrollView
         style={styles.menuScroll}
         contentContainerStyle={styles.menuContent}
         showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <View style={styles.headerCopy}>
-            <Text style={styles.appTitle}>{t('app.name')}</Text>
-            <Text style={styles.headerSubtitle}>
-              {currentLanguage === 'zh' ? '发现、识别并记录蘑菇' : 'Discover, identify, and remember'}
-            </Text>
+        {/* ---- GTA-style header banner (full-bleed, header.jpg) ---- */}
+        <ImageBackground
+          source={require('../../assets/images/header.jpg')}
+          style={styles.header}
+          resizeMode="cover">
+          <View style={[styles.headerOverlay, { paddingTop: insets.top + 12 }]}>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('Settings')}
+              style={styles.infoPill}
+              accessibilityRole="button"
+              accessibilityLabel={t('home.about')}>
+              <Text style={styles.infoGlyph}>i</Text>
+            </TouchableOpacity>
           </View>
-          <LanguageSwitcher />
-        </View>
+        </ImageBackground>
 
         <View style={styles.locationCard}>
           <View style={styles.locationIconChip}>
@@ -134,7 +146,7 @@ export default function HomeScreen({ navigation }: any) {
             onPress={getLocationAndLoadMushrooms}
             style={styles.refreshButton}
             accessibilityRole="button"
-            accessibilityLabel={currentLanguage === 'zh' ? '刷新位置和附近蘑菇' : 'Refresh location and nearby mushrooms'}>
+            accessibilityLabel={t('home.refresh')}>
             {loading
               ? <ActivityIndicator size="small" color={theme.colors.primary} />
               : <Text style={styles.refreshIcon}>↻</Text>}
@@ -152,7 +164,7 @@ export default function HomeScreen({ navigation }: any) {
           <View style={styles.menuInfo}>
             <Text style={styles.cameraTitle}>{t('home.camera')}</Text>
             <Text style={styles.cameraDesc}>
-              {currentLanguage === 'zh' ? '拍照或选择图片进行 AI 识别' : 'Take or upload a photo for AI identification'}
+              {t('home.cameraDescription')}
             </Text>
           </View>
           <Text style={styles.primaryChevron}>›</Text>
@@ -205,16 +217,16 @@ export default function HomeScreen({ navigation }: any) {
           style={styles.menuButton}
           onPress={() => navigation.navigate('History')}
           accessibilityRole="button"
-          accessibilityLabel={currentLanguage === 'zh' ? '发现历史' : 'Finding History'}>
+          accessibilityLabel={t('home.historyTitle')}>
           <View style={[styles.rowChip, styles.historyChip]}>
             <Text style={styles.menuIcon}>🗺️</Text>
           </View>
           <View style={styles.menuInfo}>
             <Text style={styles.menuTitle}>
-              {currentLanguage === 'zh' ? '发现历史' : 'Finding History'}
+              {t('home.historyTitle')}
             </Text>
             <Text style={styles.menuDesc}>
-              {currentLanguage === 'zh' ? '查看保存的位置和发现' : 'View saved locations and finds'}
+              {t('home.historyDescription')}
             </Text>
           </View>
           <Text style={styles.chevron}>›</Text>
@@ -232,7 +244,7 @@ export default function HomeScreen({ navigation }: any) {
           <View style={styles.menuInfo}>
             <Text style={styles.menuTitle}>{t('home.search')}</Text>
             <Text style={styles.menuDesc}>
-              {currentLanguage === 'zh' ? '按名称搜索' : 'Search by name'}
+              {t('home.searchDescription')}
             </Text>
           </View>
         </TouchableOpacity>
@@ -245,7 +257,7 @@ export default function HomeScreen({ navigation }: any) {
           </Text>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -254,28 +266,42 @@ export default function HomeScreen({ navigation }: any) {
 const styles = {
   menuScroll: { flex: 1 },
   menuContent: {
-    paddingHorizontal: theme.spacing.lg,
-    paddingTop: theme.spacing.lg,
     paddingBottom: theme.spacing.xxl,
   },
+  // Full-bleed header behind status bar. Height = screen width / 3.
+  // Top corners square (bleeds to screen edge), bottom corners rounded 24.
   header: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'space-between' as const,
-    minHeight: 64,
+    backgroundColor: '#C6D7BC', // sampled from image edge (light sage green)
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+    height: HEADER_HEIGHT,
+    overflow: 'hidden' as const,
+    width: '100%' as const,
     marginBottom: theme.spacing.lg,
   },
-  headerCopy: { flex: 1, paddingRight: theme.spacing.md },
-  appTitle: {
-    fontSize: theme.typography.display,
-    lineHeight: 34,
-    fontWeight: '800' as const,
-    color: theme.colors.text,
+  headerOverlay: {
+    flexDirection: 'row' as const,
+    justifyContent: 'flex-end' as const,
+    alignItems: 'flex-start' as const,
+    paddingHorizontal: theme.spacing.lg,
   },
-  headerSubtitle: {
-    marginTop: theme.spacing.xs,
-    fontSize: theme.typography.body,
-    color: theme.colors.textSecondary,
+  // Light pill + dark glyph: readable on the light sage image. Plain Text
+  // serif italic "i" — no icon font is loaded, so a glyph would be a box.
+  infoPill: {
+    backgroundColor: 'rgba(255,255,255,0.88)',
+    borderRadius: theme.radii.pill,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  infoGlyph: {
+    fontFamily: 'serif',
+    fontStyle: 'italic' as const,
+    fontSize: 18,
+    fontWeight: '600' as const,
+    color: '#0B2A4A',
+    lineHeight: 18,
   },
   locationCard: {
     flexDirection: 'row' as const,
@@ -304,7 +330,7 @@ const styles = {
   },
   locationName: {
     fontSize: theme.typography.bodyLarge,
-    fontWeight: '700' as const,
+    fontWeight: '500' as const,
     color: theme.colors.text,
   },
   nearbyCount: {
@@ -347,7 +373,7 @@ const styles = {
   cameraIcon: { fontSize: 25 },
   cameraTitle: {
     fontSize: theme.typography.heading,
-    fontWeight: '800' as const,
+    fontWeight: '600' as const,
     color: '#FFFFFF',
   },
   cameraDesc: {
@@ -396,7 +422,7 @@ const styles = {
   menuInfo: { flex: 1 },
   menuTitle: {
     fontSize: theme.typography.bodyLarge,
-    fontWeight: '700' as const,
+    fontWeight: '500' as const,
     color: theme.colors.text,
   },
   menuDesc: {

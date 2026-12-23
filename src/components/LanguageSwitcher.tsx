@@ -16,7 +16,7 @@ export function LanguageSwitcher() {
   return (
     <TouchableOpacity onPress={toggleLanguage} style={styles.container}>
       <Text style={styles.languageText}>
-        {currentLanguage === 'en' ? '🇺🇸 EN' : '🇨🇳 中文'}
+        {currentLanguage === 'en' ? 'EN' : '中文'}
       </Text>
     </TouchableOpacity>
   );
