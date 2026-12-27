@@ -18,6 +18,7 @@ import { globalStyles } from '../styles/globalStyles';
 import DatabaseService from '../services/DatabaseService';
 import { identifyMushroomWithNyckel, checkNyckelHealth } from '../services/NyckelService';
 import { KindwiseService } from '../services/KindwiseService';
+import { GeminiService } from '../services/GeminiService'; // mushroomGeminiV1
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '../styles/theme';
 
@@ -42,7 +43,7 @@ export function CameraScreen({ navigation }: CameraScreenProps) {
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [identifying, setIdentifying] = useState(false);
   const [results, setResults] = useState<any[]>([]);
-  const [selectedApi, setSelectedApi] = useState<'nyckel' | 'kindwise'>('nyckel');
+  const [selectedApi, setSelectedApi] = useState<'gemini' | 'nyckel' | 'kindwise'>('gemini');
   const [showDropdown, setShowDropdown] = useState(false);
   const [disclaimerAccepted, setDisclaimerAccepted] = useState(false);
   const [isInitializing, setIsInitializing] = useState(true);
@@ -169,8 +170,33 @@ export function CameraScreen({ navigation }: CameraScreenProps) {
     }
   };
 
+  const identifyWithGemini = async (uri: string) => {
+    setIdentifying(true);
+    try {
+      const suggestions = await GeminiService.identifyMushroom(uri, currentLanguage);
+      if (suggestions.length > 0) {
+        setResults(suggestions.slice(0, 3).map((s) => ({
+          taxon: { name: s.scientificName, scientific_name: s.scientificName, preferred_common_name: s.name },
+          score: s.confidence / 100,
+        })));
+      } else {
+        Alert.alert(
+          currentLanguage === 'zh' ? '识别失败' : 'Identification Failed',
+          currentLanguage === 'zh' ? '无法识别图片中的蘑菇' : 'Cannot identify mushroom in the image'
+        );
+      }
+    } catch (error) {
+      console.error('Gemini identification error:', error);
+      Alert.alert('Error', 'Identification failed with Gemini');
+    } finally {
+      setIdentifying(false);
+    }
+  };
+
   const executeIdentification = async () => {
-    if (selectedApi === 'nyckel') {
+    if (selectedApi === 'gemini') {
+      await identifyWithGemini(imageUri!);
+    } else if (selectedApi === 'nyckel') {
       await identifyWithNyckel(imageUri!);
     } else if (selectedApi === 'kindwise') {
       await identifyWithKindwise(imageUri!);
@@ -234,7 +260,7 @@ export function CameraScreen({ navigation }: CameraScreenProps) {
     }
   };
 
-  const selectApi = (api: 'nyckel' | 'kindwise') => {
+  const selectApi = (api: 'gemini' | 'nyckel' | 'kindwise') => {
     setSelectedApi(api);
     setShowDropdown(false);
   };
@@ -317,12 +343,15 @@ export function CameraScreen({ navigation }: CameraScreenProps) {
           </Text>
           <TouchableOpacity style={styles.dropdownButton} onPress={() => setShowDropdown(!showDropdown)}>
             <Text style={styles.dropdownButtonText}>
-              {selectedApi === 'nyckel' ? '🤖 Nyckel' : '🍄 Kindwise'}
+              {selectedApi === 'gemini' ? '✨ Gemini' : selectedApi === 'nyckel' ? '🤖 Nyckel' : '🍄 Kindwise'}
             </Text>
             <Text>{showDropdown ? '▲' : '▼'}</Text>
           </TouchableOpacity>
           {showDropdown && (
             <View style={styles.dropdownList}>
+              <TouchableOpacity onPress={() => selectApi('gemini')} style={styles.dropdownItem}>
+                <Text>✨ Gemini</Text>
+              </TouchableOpacity>
               <TouchableOpacity onPress={() => selectApi('nyckel')} style={styles.dropdownItem}>
                 <Text>🤖 Nyckel</Text>
               </TouchableOpacity>
